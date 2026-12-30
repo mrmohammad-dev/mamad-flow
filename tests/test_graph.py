@@ -8,6 +8,20 @@ from mamad_flow.store import templates
 
 
 class FormatTests(TestCase):
+    def test_exact_numeric_thresholds(self):
+        rule = {"operator": "lt", "left": "{{ input.amount }}", "right": "9007199254740993"}
+        self.assertTrue(compare(rule, {"input": {"amount": 9007199254740992}}))
+        self.assertTrue(compare({**rule, "right": "۰٫۰۰۳"}, {"input": {"amount": "۰٫۰۰۲"}}))
+        with self.assertRaises(StepError):
+            compare(rule, {"input": {"amount": True}})
+
+    def test_exists_cannot_hide_oversized_input(self):
+        with self.assertRaises(StepError):
+            compare(
+                {"operator": "exists", "left": "{{ input.x }}" * 3},
+                {"input": {"x": "Z" * (MAX_DATA // 2)}},
+            )
+
     def setUp(self):
         self.flow = templates()[0]["flow"]
 

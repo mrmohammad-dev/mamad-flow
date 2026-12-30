@@ -1,9 +1,9 @@
 """Data-only graph format. Expressions can read paths but never execute code."""
 
 import json
-import math
 import re
 from collections import deque
+from decimal import Decimal, InvalidOperation
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -51,6 +51,10 @@ class StepError(Exception):
     def __init__(self, message, retryable=False):
         super().__init__(message)
         self.retryable = retryable
+
+
+class MissingField(StepError):
+    """Only absent paths count as missing during an existence check."""
 
 
 def dump(data):
@@ -134,7 +138,7 @@ class Flow(Strict):
         if sum(n.kind == "trigger" for n in self.nodes) != 1:
             raise Problem("A flow requires exactly one trigger.")
         degree = dict.fromkeys(nodes, 0)
-        outgoing = {k: [] for k in nodes}
+        outgoing: dict[str, list[str]] = {k: [] for k in nodes}
         seen = set()
         for edge in self.edges:
             u, v = edge.source, edge.target
@@ -221,7 +225,7 @@ def lookup(ctx, path):
         ):
             current = current[int(part)]
         else:
-            raise StepError(f"Missing field: {path[:240]}")
+            raise MissingField(f"Missing field: {path[:240]}")
     return current
 
 
@@ -255,11 +259,23 @@ def render(value, ctx):
     return bounded(walk(value))
 
 
-def compare(p, ctx):
+def number(value: object) -> Decimal:
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise StepError("Comparison needs two numeric values.")
+    try:
+        result = Decimal(str(value).replace("٫", "."))
+    except InvalidOperation as exc:
+        raise StepError("Comparison needs two numeric values.") from exc
+    if not result.is_finite():
+        raise StepError("Comparison needs two numeric values.")
+    return result
+
+
+def compare(p: dict[str, Any], ctx: dict[str, Any]) -> bool:
     op = p["operator"]
     try:
         left = render(p["left"], ctx)
-    except StepError:
+    except MissingField:
         if op == "exists":
             return False
         raise
@@ -275,10 +291,5 @@ def compare(p, ctx):
             else str(left).casefold() == str(right).casefold()
         )
         return same if op == "eq" else not same
-    try:
-        a, b = float(left), float(right)
-        if not math.isfinite(a) or not math.isfinite(b):
-            raise ValueError
-    except (TypeError, ValueError, OverflowError) as exc:
-        raise StepError("Comparison needs two numeric values.") from exc
+    a, b = number(left), number(right)
     return {"lt": a < b, "gt": a > b, "le": a <= b, "ge": a >= b}[op]

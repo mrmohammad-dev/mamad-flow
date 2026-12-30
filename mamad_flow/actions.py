@@ -107,6 +107,7 @@ def send_mail(v, subject, content):
     msg["From"], msg["To"], msg["Subject"] = v["sender"], v["to"], subject
     msg.set_content(content)
     context = ssl.create_default_context()
+    client: smtplib.SMTP
     if v["port"] == "465":
         client = smtplib.SMTP_SSL(v["host"], 465, timeout=12, context=context)
     else:

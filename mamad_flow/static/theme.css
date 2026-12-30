@@ -1250,8 +1250,14 @@ html:lang(fa) :is(small, p) {
 html:lang(fa) :is(.type, .eyebrow, .hint) {
   font-size: 12px;
 }
-html:lang(fa) .library :is(b, small) {
-  direction: ltr;
+html:lang(fa) .library b svg {
+  transform:scaleX(-1);
+}
+html:lang(fa) .library .trail {
+  direction:rtl;
+}
+html:lang(fa) .node-text b:dir(rtl) {
+  text-align:right;
 }
 html:lang(fa) .node-body .type {
   text-align: right;

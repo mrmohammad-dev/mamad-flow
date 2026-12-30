@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+from typing import Any
 
 from .graph import Flow, Problem, StepError, bounded
 from .store import now
@@ -51,9 +52,9 @@ class Engine:
         rid = row["id"]
         flow = Flow.model_validate_json(row["graph"])
         values = json.loads(row["payload"])
-        carried = {}
-        outputs = {}
-        ports = {}
+        carried: dict[str, dict[str, Any]] = {}
+        outputs: dict[str, dict[str, Any]] = {}
+        ports: dict[str, str] = {}
         reused = {s["node"]: s for s in self.store.run(rid)["steps"] if s["state"] == "reused"}
         for node in flow.order():
             incoming = [
@@ -117,7 +118,8 @@ class Engine:
             await self.active_task
         except asyncio.CancelledError:
             self.store.finish(rid, "cancelled", "Execution stopped.")
-            if asyncio.current_task().cancelling():
+            worker = asyncio.current_task()
+            if worker is not None and worker.cancelling():
                 raise
         except StepError as exc:
             self.store.finish(rid, "failed", str(exc)[:2000])

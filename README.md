@@ -3,7 +3,7 @@
 [![Tests](https://github.com/mrmohammad-dev/mamad-flow/actions/workflows/test.yml/badge.svg)](https://github.com/mrmohammad-dev/mamad-flow/actions/workflows/test.yml)
 [**راهنمای فارسی**](docs/FA.md) · [Examples](#six-starter-workflows) · [Execution model](docs/ENGINE.md) · [Build a plugin](examples/order_tag/README.md)
 
-Build a workflow on a canvas, try it with sample JSON, and inspect what happened at every step. Mamad Flow runs on your computer with Python, SQLite and a bundled English/Persian editor.
+Route orders, validate invoices, or send a digest from a local model. Mamad Flow runs on your computer with Python and SQLite. Use the English or Persian editor to connect steps, replay sample orders, and inspect the path each order took.
 
 ![The editor showing a successful priority order and the skipped standard branch](docs/editor.png)
 

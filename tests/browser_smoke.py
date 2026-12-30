@@ -31,6 +31,9 @@ def exercise(p, url):
     click("Test input")
     field = p.locator("textarea")
     payload = json.loads(field.input_value())
+    field.fill('{"amount":9007199254740993}')
+    click("Test once")
+    expect(p.locator(".errorbox")).to_contain_text("keep all digits")
     payload["amount"] = 1200000
     field.fill(json.dumps(payload))
     click("Test once")
@@ -74,6 +77,12 @@ def exercise(p, url):
     expect(p.locator(".react-flow__handle-bottom").first).to_be_visible()
     p.locator('[data-node="mobile"] .node-body').click()
     expect(p.locator("dialog")).to_contain_text("تنظیم مرحله")
+    click("بستن")
+    click("قالب‌ها")
+    p.locator("dialog .library button").filter(has_text="تفکیک سفارش‌ها").click()
+    expect(p.locator('[data-node="priority"]')).to_contain_text("صف اولویت‌دار")
+    click("اجرای تست")
+    expect(p.locator('[data-node="priority"].success')).to_be_visible()
     assert not errors, errors
 
 

@@ -139,7 +139,9 @@ export function details(n) {
       p.operator === "exists"
         ? ""
         : /^\d+$/.test(p.right)
-          ? Number(p.right).toLocaleString("en-US")
+          ? p.right.length <= 60
+            ? BigInt(p.right).toLocaleString("en-US")
+            : p.right
           : p.right,
     ].join(" ");
   if (kind === "set") return Object.keys(p.fields || {}).length + T(" output fields", " فیلد خروجی");
@@ -232,8 +234,23 @@ export function JsonField({ label, text, onChange, rows = 6 }) {
 export function parse(text) {
   let value;
   try {
-    value = JSON.parse(text);
-  } catch {
+    value = JSON.parse(text, (_key, n) => {
+      if (
+        typeof n === "number" &&
+        (!Number.isFinite(n) || (Number.isInteger(n) && !Number.isSafeInteger(n)))
+      ) {
+        throw new RangeError();
+      }
+      return n;
+    });
+  } catch (error) {
+    if (error instanceof RangeError)
+      throw Error(
+        T(
+          "Use quotes around very large numbers to keep all digits.",
+          "اعداد خیلی بزرگ رو داخل گیومهٔ انگلیسی بنویس تا رقم‌ها تغییر نکنن.",
+        ),
+      );
     throw Error(T("Check the JSON syntax.", "ساختار JSON رو بررسی کن."));
   }
   if (!value || typeof value !== "object" || Array.isArray(value))
@@ -283,6 +300,10 @@ export async function api(path, method = "GET", body) {
   } catch {
     throw Error("Invalid server response.");
   }
-  if (!res.ok) throw Error(data.detail || "Request failed.");
+  if (!res.ok) {
+    const error = Error(data.detail || T("Request failed.", "درخواست انجام نشد."));
+    error.status = res.status;
+    throw error;
+  }
   return data;
 }

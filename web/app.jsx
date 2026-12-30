@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { api, T, fa, Button, Status, Modal, edgeKey, blank, pretty, running } from "./common";
 import { Palette, Board } from "./graph";
+import { persianCatalog } from "./catalog";
 import { Connections, EditNode, Activation } from "./forms";
 import { Library, Workflows, Versions, RunPanel, Inputs, HistoryView } from "./panels";
 
@@ -66,7 +67,8 @@ function App() {
   const next = useCallback((link) => show({ kind: "picker", link }), []);
   const edgeMenu = useCallback((edge) => show({ kind: "edge", edge }), []);
   const refresh = async () => {
-    const info = await api("workspace");
+    const data = await api("workspace");
+    const info = fa ? persianCatalog(data) : data;
     setSpace(info);
     return info;
   };
@@ -237,23 +239,30 @@ function App() {
   }
   async function watch(id, open = true) {
     const ticket = ++generation.current;
+    let failures = 0;
     clearTimeout(runTimer.current);
     async function poll() {
       try {
         const next = await api("runs/" + id);
         if (ticket !== generation.current) return;
+        failures = 0;
         showRun(next);
         if (open) {
           show({ kind: "run", id });
           open = false;
         }
         if (running(next)) runTimer.current = setTimeout(poll, 420);
-        else await refresh();
+        else await execute(refresh);
       } catch (e) {
-        if (ticket === generation.current) {
-          notify(e.message);
-          runTimer.current = setTimeout(poll, 3000);
+        if (ticket !== generation.current) return;
+        failures++;
+        if (failures <= 3 && (!e.status || e.status >= 500 || e.status === 429)) {
+          runTimer.current = setTimeout(poll, 1000 * 2 ** (failures - 1));
+          return;
         }
+        clearRun();
+        show((current) => (current?.kind === "run" ? null : current));
+        notify(e.message);
       }
     }
     await poll();

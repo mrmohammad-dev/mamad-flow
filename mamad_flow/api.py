@@ -49,6 +49,8 @@ def create_app(folder, actions=None, plugins=(), background=True):
     guard = FileLock(str(directory / ".worker.lock"), timeout=0)
     token = secrets.token_urlsafe(32)
     catalog = templates()
+    store: Store
+    engine: Engine
 
     @asynccontextmanager
     async def lifespan(app):
@@ -65,8 +67,6 @@ def create_app(folder, actions=None, plugins=(), background=True):
                 await engine.stop()
                 store.db.close()
 
-    store = None
-    engine = None
     app = FastAPI(
         title="Mamad Flow",
         version=__version__,
