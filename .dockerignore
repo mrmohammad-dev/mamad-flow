@@ -1,0 +1,6 @@
+*
+!mamad_flow/
+!mamad_flow/**
+**/__pycache__
+!pyproject.toml
+!README.md

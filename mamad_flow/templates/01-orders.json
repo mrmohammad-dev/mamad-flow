@@ -1,0 +1,103 @@
+{
+  "name": "Order routing",
+  "description": "Sort incoming orders by value and keep two local collections.",
+  "flow": {
+    "name": "Order routing",
+    "sample": {
+      "order_id": "MF-1042",
+      "customer": "Sara",
+      "amount": 2750000,
+      "currency": "IRT"
+    },
+    "nodes": [
+      {
+        "id": "start",
+        "kind": "trigger",
+        "label": "New order",
+        "x": 0,
+        "y": 180,
+        "params": {
+          "mode": "webhook",
+          "seconds": 3600
+        }
+      },
+      {
+        "id": "format",
+        "kind": "set",
+        "label": "Prepare order",
+        "x": 290,
+        "y": 180,
+        "params": {
+          "fields": {
+            "reference": "{{ input.order_id }} · {{ input.customer }}",
+            "total": "{{ input.amount }}"
+          }
+        }
+      },
+      {
+        "id": "value",
+        "kind": "condition",
+        "label": "High value?",
+        "x": 580,
+        "y": 180,
+        "params": {
+          "left": "{{ data.total }}",
+          "operator": "ge",
+          "right": "2000000"
+        }
+      },
+      {
+        "id": "priority",
+        "kind": "record",
+        "label": "Priority orders",
+        "x": 885,
+        "y": 44,
+        "params": {
+          "table": "priority-orders",
+          "fields": {
+            "order": "{{ data.reference }}",
+            "total": "{{ data.total }}",
+            "queue": "priority"
+          }
+        }
+      },
+      {
+        "id": "standard",
+        "kind": "record",
+        "label": "Standard orders",
+        "x": 885,
+        "y": 316,
+        "params": {
+          "table": "standard-orders",
+          "fields": {
+            "order": "{{ data.reference }}",
+            "total": "{{ data.total }}",
+            "queue": "standard"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "start",
+        "target": "format",
+        "port": "out"
+      },
+      {
+        "source": "format",
+        "target": "value",
+        "port": "out"
+      },
+      {
+        "source": "value",
+        "target": "priority",
+        "port": "yes"
+      },
+      {
+        "source": "value",
+        "target": "standard",
+        "port": "no"
+      }
+    ]
+  }
+}

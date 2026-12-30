@@ -1,0 +1,7 @@
+* text=auto
+*.bat text eol=crlf
+*.woff2 binary
+*.png binary
+mamad_flow/static/app.js -text -diff linguist-generated=true
+mamad_flow/static/app.css -text -diff linguist-generated=true
+mamad_flow/static/THIRD_PARTY.txt linguist-generated=true

@@ -1,0 +1,60 @@
+{
+  "name": "AI digest",
+  "description": "Summarize notes using a local model and send a digest by email.",
+  "flow": {
+    "name": "AI digest",
+    "sample": {
+      "notes": "We shipped the dashboard. Next up: search and exports."
+    },
+    "nodes": [
+      {
+        "id": "start",
+        "kind": "trigger",
+        "label": "Meeting notes",
+        "x": 0,
+        "y": 180,
+        "params": {
+          "mode": "manual",
+          "seconds": 3600
+        }
+      },
+      {
+        "id": "summarize",
+        "kind": "ai",
+        "label": "Summarize",
+        "x": 295,
+        "y": 180,
+        "params": {
+          "connection": "",
+          "model": "qwen2.5:0.5b",
+          "prompt": "Summarize in one sentence: {{ input.notes }}",
+          "result": "digest"
+        }
+      },
+      {
+        "id": "send",
+        "kind": "email",
+        "label": "Email digest",
+        "x": 590,
+        "y": 180,
+        "params": {
+          "connection": "",
+          "subject": "Latest notes",
+          "text": "{{ data.digest }}"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "start",
+        "target": "summarize",
+        "port": "out"
+      },
+      {
+        "source": "summarize",
+        "target": "send",
+        "port": "out"
+      }
+    ]
+  }
+}

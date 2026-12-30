@@ -1,0 +1,58 @@
+{
+  "name": "API snapshot",
+  "description": "Fetch JSON from a configured endpoint once an hour and save it locally.",
+  "flow": {
+    "name": "API snapshot",
+    "sample": {},
+    "nodes": [
+      {
+        "id": "start",
+        "kind": "trigger",
+        "label": "Every hour",
+        "x": 0,
+        "y": 180,
+        "params": {
+          "mode": "interval",
+          "seconds": 3600
+        }
+      },
+      {
+        "id": "get",
+        "kind": "http",
+        "label": "Fetch data",
+        "x": 300,
+        "y": 180,
+        "params": {
+          "method": "GET",
+          "connection": "",
+          "body": {}
+        }
+      },
+      {
+        "id": "log",
+        "kind": "record",
+        "label": "Store snapshot",
+        "x": 600,
+        "y": 180,
+        "params": {
+          "table": "snapshots",
+          "fields": {
+            "data": "{{ data.response }}"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "start",
+        "target": "get",
+        "port": "out"
+      },
+      {
+        "source": "get",
+        "target": "log",
+        "port": "out"
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "name": "Invoice check",
+  "description": "Reject nonpositive totals before creating a local invoice record.",
+  "flow": {
+    "name": "Invoice check",
+    "sample": {
+      "total": 1500000,
+      "id": "INV-5"
+    },
+    "nodes": [
+      {
+        "id": "start",
+        "kind": "trigger",
+        "label": "Invoice",
+        "x": 0,
+        "y": 180,
+        "params": {
+          "mode": "manual",
+          "seconds": 3600
+        }
+      },
+      {
+        "id": "validate",
+        "kind": "assert",
+        "label": "Validate total",
+        "x": 290,
+        "y": 180,
+        "params": {
+          "operator": "gt",
+          "left": "{{ input.total }}",
+          "right": "0",
+          "message": "Invoice total must be positive."
+        }
+      },
+      {
+        "id": "save",
+        "kind": "record",
+        "label": "Save invoice",
+        "x": 580,
+        "y": 180,
+        "params": {
+          "table": "invoices",
+          "fields": {}
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "start",
+        "target": "validate",
+        "port": "out"
+      },
+      {
+        "source": "validate",
+        "target": "save",
+        "port": "out"
+      }
+    ]
+  }
+}

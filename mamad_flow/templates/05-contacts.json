@@ -1,0 +1,62 @@
+{
+  "name": "Iranian contacts",
+  "description": "Normalize Persian mobile numbers with the Iranian mobile plugin.",
+  "flow": {
+    "name": "Iranian contacts",
+    "sample": {
+      "name": "رضا",
+      "mobile": "۰۹۱۲۱۲۳۴۵۶۷"
+    },
+    "nodes": [
+      {
+        "id": "start",
+        "kind": "trigger",
+        "label": "Contact details",
+        "x": 0,
+        "y": 180,
+        "params": {
+          "mode": "manual",
+          "seconds": 3600
+        }
+      },
+      {
+        "id": "mobile",
+        "kind": "plugin",
+        "label": "Format mobile",
+        "x": 290,
+        "y": 180,
+        "params": {
+          "key": "iran_mobile",
+          "value": "{{ input.mobile }}",
+          "result": "phone"
+        }
+      },
+      {
+        "id": "save",
+        "kind": "record",
+        "label": "Save contact",
+        "x": 580,
+        "y": 180,
+        "params": {
+          "table": "contacts",
+          "fields": {
+            "name": "{{ data.name }}",
+            "phone": "{{ data.phone }}"
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "start",
+        "target": "mobile",
+        "port": "out"
+      },
+      {
+        "source": "mobile",
+        "target": "save",
+        "port": "out"
+      }
+    ]
+  }
+}

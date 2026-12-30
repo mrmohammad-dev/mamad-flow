@@ -1,0 +1,76 @@
+{
+  "name": "Support triage",
+  "description": "Route urgent tickets to Telegram and archive the rest locally.",
+  "flow": {
+    "name": "Support triage",
+    "sample": {
+      "topic": "Late delivery",
+      "urgent": "yes",
+      "customer": "Amir"
+    },
+    "nodes": [
+      {
+        "id": "start",
+        "kind": "trigger",
+        "label": "New ticket",
+        "x": 0,
+        "y": 180,
+        "params": {
+          "mode": "webhook",
+          "seconds": 3600
+        }
+      },
+      {
+        "id": "check",
+        "kind": "condition",
+        "label": "Urgent?",
+        "x": 300,
+        "y": 180,
+        "params": {
+          "left": "{{ input.urgent }}",
+          "operator": "eq",
+          "right": "yes"
+        }
+      },
+      {
+        "id": "alert",
+        "kind": "telegram",
+        "label": "Notify support",
+        "x": 610,
+        "y": 46,
+        "params": {
+          "connection": "",
+          "text": "{{ input.customer }} · {{ input.topic }}"
+        }
+      },
+      {
+        "id": "archive",
+        "kind": "record",
+        "label": "Archive ticket",
+        "x": 610,
+        "y": 314,
+        "params": {
+          "table": "inbox",
+          "fields": {}
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "start",
+        "target": "check",
+        "port": "out"
+      },
+      {
+        "source": "check",
+        "target": "alert",
+        "port": "yes"
+      },
+      {
+        "source": "check",
+        "target": "archive",
+        "port": "no"
+      }
+    ]
+  }
+}
